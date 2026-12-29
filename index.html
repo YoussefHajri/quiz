@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Découvrez vos soft skills</title>
+<meta name="claude:search" content="Un quiz en français de 20 situations professionnelles sur les soft skills. Après validation, la page affiche les points forts et les compétences à améliorer.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2430;--acc:#0f6b5c;--warn:#b45309;--line:#ddd9d0}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1e232b;--ink:#eceae4;--acc:#4fc3ab;--warn:#f0a75a;--line:#343b46}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}
+fieldset,.res{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 14px;padding:14px 16px}
+legend{font-weight:600;float:left;width:100%;margin-bottom:6px;padding:0}
+label{display:flex;gap:10px;clear:both;padding:8px 0;cursor:pointer}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:var(--acc);color:var(--bg);font:600 17px system-ui;cursor:pointer}
+h2{margin:26px 0 10px;color:var(--acc);font-size:20px}
+#msg{color:var(--warn);min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Découvrez vos soft skills</h1>
+<p>20 situations professionnelles. Choisissez honnêtement ce que vous feriez.</p>
+<form id="f"></form>
+<div id="out" tabindex="-1"></div>
+</main>
+<script>
+var DATA={
+ "Communication": [
+  "Reformulez, vérifiez que l'on vous a compris et appuyez-vous sur des faits.",
+  [
+   [
+    "Un client conteste une facture et hausse le ton.",
+    "Je l'écoute, je reformule le point contesté, puis je vérifie le dossier avec lui",
+    "Je lui explique tout de suite la règle de facturation",
+    "Je promets d'annuler le montant pour le calmer"
+   ],
+   [
+    "Votre responsable vous donne une consigne urgente mais ambiguë.",
+    "Je reformule l'objectif, le résultat attendu et le délai avant de commencer",
+    "Je commence, puis je pose mes questions si je bloque",
+    "Je choisis l'interprétation qui me semble la plus probable"
+   ],
+   [
+    "Vous découvrez que votre livraison aura deux jours de retard.",
+    "J'alerte tout de suite, avec la cause, l'impact et une nouvelle date réaliste",
+    "J'annonce le retard et je dis que je fais de mon mieux",
+    "J'attends la veille, au cas où je rattraperais le retard"
+   ],
+   [
+    "En réunion, un collègue présente un chiffre que vous pensez faux.",
+    "Je demande la source et je propose de vérifier ensemble",
+    "Je lui en parle seulement après la réunion, même si une décision se prend maintenant",
+    "J'affirme devant tous que son chiffre est faux"
+   ],
+   [
+    "Vous devez présenter un problème technique à un directeur non spécialiste.",
+    "J'explique l'impact, les options et la décision attendue, en mots simples",
+    "Je résume le fonctionnement technique avec quelques schémas",
+    "Je détaille toute la chronologie technique"
+   ]
+  ]
+ ],
+ "Travail en équipe": [
+  "Clarifiez les rôles, partagez l'information et traitez les problèmes avec les personnes concernées.",
+  [
+   [
+    "Un collègue prend du retard sur une tâche dont la vôtre dépend.",
+    "Je lui demande ce qui le bloque et nous convenons d'un plan",
+    "Je fais une partie de son travail sans en parler",
+    "Je signale directement son retard au responsable"
+   ],
+   [
+    "Deux membres de l'équipe sont en désaccord sur la méthode à suivre.",
+    "Je propose de comparer les deux méthodes avec des critères communs",
+    "Je propose de voter rapidement",
+    "Je les laisse régler cela seuls, même si le projet est bloqué"
+   ],
+   [
+    "L'équipe choisit une solution différente de la vôtre.",
+    "J'exprime les risques que je vois, puis je soutiens la décision",
+    "J'accepte sans mentionner les risques que j'ai repérés",
+    "J'applique discrètement ma solution dans ma partie"
+   ],
+   [
+    "Un nouveau membre rejoint le projet en pleine période chargée.",
+    "Je lui présente les priorités et je désigne un moment pour ses questions",
+    "Je lui envoie tous les documents du projet",
+    "J'attends que la période soit calme pour m'occuper de lui"
+   ],
+   [
+    "Votre erreur a bloqué le travail d'un autre service.",
+    "Je la signale, je la corrige et je propose comment l'éviter",
+    "Je la corrige discrètement",
+    "J'explique que les consignes reçues n'étaient pas claires"
+   ]
+  ]
+ ],
+ "Gestion du temps": [
+  "Classez les tâches selon l'urgence et l'impact, puis négociez les délais tôt.",
+  [
+   [
+    "Trois demandes « urgentes » arrivent en même temps.",
+    "Je compare les échéances et les impacts, puis je confirme l'ordre avec les demandeurs",
+    "Je traite d'abord la demande de la personne la plus haut placée",
+    "J'avance un peu sur les trois à la fois"
+   ],
+   [
+    "Vous avez un rapport important à rendre dans trois semaines.",
+    "Je fixe des étapes et je prévois une marge pour la relecture",
+    "Je réserve toute la dernière semaine pour le faire",
+    "Je l'avance quand il me reste du temps libre"
+   ],
+   [
+    "Pendant une tâche complexe, les messages arrivent sans arrêt.",
+    "Je réserve un créneau concentré et je préviens quand je répondrai",
+    "Je coupe toutes les notifications sans prévenir",
+    "Je réponds à chaque message dès son arrivée"
+   ],
+   [
+    "On vous ajoute une mission alors que votre planning est plein.",
+    "Je montre mes priorités et je demande laquelle reporter",
+    "J'accepte et je fais des heures en plus",
+    "J'accepte sans préciser quand je pourrai la faire"
+   ],
+   [
+    "Une réunion que vous animez risque de dépasser l'horaire.",
+    "Je recentre sur la décision à prendre et je planifie le reste",
+    "J'accélère et je passe vite sur tous les points",
+    "Je laisse la discussion continuer jusqu'au bout"
+   ]
+  ]
+ ],
+ "Gestion du stress": [
+  "Faites une pause courte, séparez ce que vous contrôlez du reste et demandez de l'aide tôt.",
+  [
+   [
+    "Un outil tombe en panne une heure avant une présentation au client.",
+    "J'active une solution de secours et je préviens les personnes concernées",
+    "J'essaie de réparer seul jusqu'à la dernière minute",
+    "Je demande à annuler la présentation"
+   ],
+   [
+    "Votre responsable critique sévèrement votre travail devant l'équipe.",
+    "Je garde mon calme et je demande un point en privé avec des exemples précis",
+    "Je ne dis rien et je corrige au hasard",
+    "Je me défends immédiatement devant tout le monde"
+   ],
+   [
+    "La charge de travail vous empêche de bien dormir depuis deux semaines.",
+    "J'en parle à mon responsable et je propose d'ajuster les priorités",
+    "Je travaille le week-end pour rattraper",
+    "Je continue en attendant que la période passe"
+   ],
+   [
+    "Vous manquez un objectif important.",
+    "J'analyse les causes et je définis une action corrective",
+    "Je travaille plus longtemps sans changer de méthode",
+    "J'attribue l'échec aux circonstances"
+   ],
+   [
+    "Un changement de dernière minute annule plusieurs jours de travail.",
+    "Je fais le tri entre ce qui est réutilisable et ce qui reste à faire",
+    "Je recommence tout depuis le début immédiatement",
+    "Je conteste le changement et je continue l'ancien travail"
+   ]
+  ]
+ ]
+};
+var f=document.getElementById('f'),out=document.getElementById('out'),qs=[];
+function el(t,txt,p){var e=document.createElement(t);if(txt)e.textContent=txt;p.appendChild(e);return e}
+for(var s in DATA)DATA[s][1].forEach(function(q){
+  var n=qs.length,box=el('fieldset','',f);qs.push({s:s,box:box,q:q});
+  el('legend',(n+1)+'. '+q[0],box);
+  // ordre des choix variable, identique à chaque chargement
+  [[1,0,2],[0,2,1],[2,1,0],[1,2,0],[0,1,2],[2,0,1]][(n*5+n%4)%6].forEach(function(i){
+    var l=el('label','',box),r=el('input','',l);
+    r.type='radio';r.name='p'+n;r.value=i;el('span',q[i+1],l);
+  });
+});
+var msg=el('p','',f);msg.id='msg';msg.setAttribute('role','alert');
+var btn=el('button','Voir mon résultat',f);btn.type='submit';
+var done=false;
+function show(){
+  var score={},miss=null;
+  for(var n=0;n<qs.length;n++){
+    var c=f.querySelector('input[name=p'+n+']:checked');
+    if(!c){miss=n;break}
+    score[qs[n].s]=(score[qs[n].s]||0)+(2-Number(c.value));
+  }
+  if(miss!==null){msg.textContent='Répondez à la question '+(miss+1)+'.';qs[miss].box.scrollIntoView({behavior:'smooth'});return}
+  msg.textContent='';out.textContent='';done=true;
+  var total=0;for(var k in score)total+=score[k];
+  var top=el('div','',out);top.className='res';
+  el('h2','Score global : '+total+'/40 ('+Math.round(total*2.5)+' %)',top);
+  el('div','Réponse recommandée : 2 points. Réponse partielle : 1 point. Réponse peu efficace : 0 point.',top);
+  [['Vos points forts (80 % et plus)',8,10],['À développer (50 à 70 %)',5,7],['Priorité (moins de 50 %)',0,4]].forEach(function(g){
+    var list=Object.keys(DATA).filter(function(s){return score[s]>=g[1]&&score[s]<=g[2]});
+    if(!list.length)return;
+    el('h2',g[0],out);
+    list.forEach(function(s){
+      var d=el('div','',out);d.className='res';
+      el('strong',s+' : '+score[s]+'/10 ('+score[s]*10+' %)',d);
+      el('div',g[1]===8?'Bravo, continuez ainsi !':'Conseil : '+DATA[s][0],d);
+      qs.forEach(function(x,n){
+        if(x.s===s&&f.querySelector('input[name=p'+n+']:checked').value!=='0')
+          el('p','Question '+(n+1)+', réponse recommandée : '+x.q[1]+'.',d);
+      });
+    });
+  });
+  var again=el('button','Recommencer',out);
+  again.onclick=function(){f.reset();out.textContent='';done=false;scrollTo(0,0)};
+  out.scrollIntoView({behavior:'smooth'});out.focus({preventScroll:true});
+}
+f.addEventListener('submit',function(e){e.preventDefault();show()});
+function start(d){
+  (d.a||[]).forEach(function(v){var r=f.querySelector('input[name='+v[0]+'][value="'+v[1]+'"]');if(r)r.checked=true});
+  if(d.done)show();
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return{a:[].map.call(f.querySelectorAll('input:checked'),function(r){return[r.name,r.value]}),done:done}});
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+</script>
+</body>
+</html>
